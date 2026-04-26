@@ -1,0 +1,153 @@
+version: "3.8"
+
+services:
+  sellout-ai-nginx:
+    image: cr.yandex/crp49skgk9ou0o8ephqa/sellout-ai-nginx:latest
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+      labels:
+        com.docker.lb.append_client_ip: "true"
+        com.docker.lb.resolve_backend_address_mode: "dnsrr"
+    secrets:
+      - source: ssl_certificate
+        target: ssl_certificate
+      - source: ssl_certificate_key
+        target: ssl_certificate_key
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - sellout_net
+
+  sellout-ai-frontend:
+    image: cr.yandex/crp49skgk9ou0o8ephqa/sellout-ai-frontend:latest
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+    ports:
+      - "3000:3000"
+    networks:
+      sellout_net:
+        aliases:
+          - sellout-ai-frontend-main
+
+  sellout-ai-backend:
+    image: cr.yandex/crp49skgk9ou0o8ephqa/sellout-ai-backend:latest
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+    ports:
+      - "8000:8000"
+      - "8080:8080"
+    networks:
+      - sellout_net
+
+  sellout-mail:
+    image: cr.yandex/crp49skgk9ou0o8ephqa/sellout_mail:1.2
+    deploy:
+      replicas: 1
+    ports:
+      - "8001:8000"
+    networks:
+      - sellout_net
+
+  sellout-ai-captcha-images-solver:
+    image: cr.yandex/crp49skgk9ou0o8ephqa/sellout-ai-captcha-images-solver:latest
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+    networks:
+      - sellout_net
+
+  sellout-ai-captcha-images-solver-2:
+    image: cr.yandex/crp49skgk9ou0o8ephqa/sellout-ai-captcha-images-solver-2:latest
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+    networks:
+      - sellout_net
+
+  sellout-ai-chinese-symbols-image-analyzer:
+    image: cr.yandex/crp49skgk9ou0o8ephqa/sellout-ai-chinese-symbols-image-analyzer:latest
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+    networks:
+      - sellout_net
+
+  sellout-ai-dewu-api-parser:
+    image: cr.yandex/crp49skgk9ou0o8ephqa/sellout-ai-dewu-api-parser:latest
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+    networks:
+      - sellout_net
+
+  sellout-ai-parser-manager:
+    image: cr.yandex/crp49skgk9ou0o8ephqa/sellout-ai-parser-manager:latest
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+    networks:
+      - sellout_net
+
+  sellout-ai-trajectory-generator:
+    image: cr.yandex/crp49skgk9ou0o8ephqa/sellout-ai-trajectory-generator:latest
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+    networks:
+      - sellout_net
+
+  sellout-ai-unicorn-parser:
+    image: cr.yandex/crp49skgk9ou0o8ephqa/sellout-ai-unicorn-parser:latest
+    deploy:
+      replicas: 1
+      update_config:
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+    networks:
+      - sellout_net
+
+secrets:
+  ssl_certificate:
+    external: true
+  ssl_certificate_key:
+    external: true
+
+networks:
+  sellout_net:
+    external: true
